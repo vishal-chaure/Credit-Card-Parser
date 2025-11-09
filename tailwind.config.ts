@@ -52,11 +52,6 @@ export default {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-cyan-purple': 'var(--gradient-cyan-purple)',
       },
-      boxShadow: {
-        'glow-cyan': 'var(--glow-cyan)',
-        'glow-cyan-strong': 'var(--glow-cyan-strong)',
-        'glow-purple': 'var(--glow-purple)',
-      },
       transitionTimingFunction: {
         'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
       },
