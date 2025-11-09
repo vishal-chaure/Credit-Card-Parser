@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, FileText, Loader2 } from "lucide-react";
+import { Upload, FileText, Loader2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -22,7 +22,8 @@ const Index = () => {
 
   useEffect(() => {
     // Fetch available samples from backend
-    fetch("http://localhost:8080/samples")
+    const apiBase = import.meta.env.VITE_API_BASE || '';
+    fetch(`${apiBase}/samples`)
       .then((res) => res.json())
       .then((data) => setSamples(data))
       .catch((err) => console.error("Failed to fetch samples:", err));
@@ -66,7 +67,8 @@ const Index = () => {
     setIsProcessing(true);
     
     try {
-      const response = await fetch(`http://localhost:8080/parse-sample`, {
+      const apiBase = import.meta.env.VITE_API_BASE || '';
+      const response = await fetch(`${apiBase}/parse-sample`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -83,6 +85,12 @@ const Index = () => {
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const handleDownloadSample = (sampleKey) => {
+    const apiBase = import.meta.env.VITE_API_BASE || '';
+    const downloadUrl = `${apiBase}/download-sample/${sampleKey}`;
+    window.open(downloadUrl, '_blank');
   };
 
   const handleParse = async () => {
@@ -102,7 +110,8 @@ const Index = () => {
     formData.append("file", file);
 
     try {
-      const response = await fetch("http://localhost:8080/upload", {
+      const apiBase = import.meta.env.VITE_API_BASE || '';
+      const response = await fetch(`${apiBase}/upload`, {
         method: "POST",
         body: formData,
       });
@@ -138,13 +147,28 @@ const Index = () => {
                 <SelectValue placeholder="Select bank" />
               </SelectTrigger>
               <SelectContent className="bg-card/95 backdrop-blur-md border-border/50">
-                {samples.map((sample) => (
-                  <SelectItem key={sample} value={sample} className="text-sm">
-                    {sample.toUpperCase()}
-                  </SelectItem>
-                ))}
+                {samples.map((sample) => {
+                  const sampleKey = typeof sample === 'string' ? sample : sample.key;
+                  const sampleName = typeof sample === 'string' ? sample.toUpperCase() : sample.name;
+                  return (
+                    <SelectItem key={sampleKey} value={sampleKey} className="text-sm">
+                      {sampleName}
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
+            {selectedSample && (
+              <Button
+                onClick={() => handleDownloadSample(selectedSample)}
+                variant="outline"
+                size="sm"
+                className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all"
+                title="Download sample PDF"
+              >
+                <Download className="w-4 h-4" />
+              </Button>
+            )}
           </div>
         </motion.div>
 
